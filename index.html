@@ -121,9 +121,25 @@
         const IS_IN_APP = isInAppBrowser();
 
         function getVideoId() {
+            // Format baru: https://domain.saya/kode.ID.mp4
+            // Ambil nama file dari path URL, lalu hapus ekstensi .mp4.
+            let fileName = window.location.pathname.split('/').filter(Boolean).pop() || '';
+
+            try {
+                fileName = decodeURIComponent(fileName);
+            } catch (e) {
+                // Gunakan nilai asli jika encoding URL tidak valid.
+            }
+
+            if (/\.mp4$/i.test(fileName)) {
+                return fileName.replace(/\.mp4$/i, '');
+            }
+
+            // Kompatibilitas: URL lama dengan parameter ?mov=kode.ID.mp4
             const urlParams = new URLSearchParams(window.location.search);
             const movParam = urlParams.get('mov');
-            if (movParam) return movParam.replace('.mp4', '');
+            if (movParam) return movParam.replace(/\.mp4$/i, '');
+
             return '';
         }
 
